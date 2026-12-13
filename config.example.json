@@ -1,0 +1,27 @@
+{
+  "provider": "openai",
+  "model": "gpt-5.2",
+  "base_url": "https://api.openai.com/v1",
+  "api_key_env": "OPENAI_API_KEY",
+  "thinking": "auto",
+  "reasoning_effort": "high",
+  "thinking_budget": 0,
+  "extra_body": {},
+  "max_output_tokens": 16000,
+  "max_tokens_field": "auto",
+  "keep_reasoning": false,
+  "deployment": null,
+  "api_version": "2024-10-21",
+
+  "max_turns": 80,
+  "max_cost_usd": 0.0,  "default_timeout_s": 120,
+  "max_timeout_s": 86400,
+  "max_output_chars": 64000,
+  "shell": "auto",
+  "confirm_risky": true,
+
+  "price_input": 10.0,
+  "price_cache_read": 1.0,
+  "price_cache_write": 12.5,
+  "price_output": 30.0
+}

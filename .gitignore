@@ -1,0 +1,18 @@
+# 运行时、产物、含隐私数据的目录一律不进库
+*.exe
+*.zip
+build/
+dist/
+webview/
+workspace/
+demo_workspace/
+sessions/
+uploads/
+_chrpub/
+__pycache__/
+*.pyc
+ui_theme.json
+更新到*.ps1
+ui-*.png
+# 测试临时物（含令牌、调试脚本）
+tests/_*

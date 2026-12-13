@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>空手 · Kongshou</title>
+<script>try{if(localStorage.getItem("kongshou.theme")==="dark")document.documentElement.classList.remove("light")}catch(e){}</script>
+<style>
+  :root{
+    --bg:#0a0c0f; --panel:#0f1216; --panel2:#14181d; --panel3:#191e24;
+    --line:#1e242b; --line2:#2a323b;
+    --text:#e8eaed; --dim:#8a929c; --dimmer:#5d6672;
+    --accent:#e8a45c; --ok:#55c39e; --bad:#e2676c; --info:#7aa7ff;
+    /* 语义色：深浅两套只换这里的值，样式规则不重复写两遍 */
+    --on-accent:#1a1206; --hoverline:#39424d; --danger-bg:#2a2020;
+    --item-text:#c9ced4; --top-a:#0c0f13;
+    --stop-border:#4a2b2d; --stop-bg:#1b1214;
+    --ask-bg:#0c1015; --ask-text:#cdd4db; --say:#dfe3e7;
+    --code-bg:#171c22; --code-text:#f0c89a;
+    --pre-bg:#0c1014; --pre-text:#cfd6dd; --strong:#fff; --toolpre:#aeb6bf;
+    --fade:#0f1216; --ok-border:#2c4a3f; --ok-bg:#0e1a16;
+    --bad-border:#43272a; --bad-bg:#170f11; --bad-text:#f0a0a3;
+    --final-grad:#0f1a16; --stat:#dfe4e9; --json:#8f98a3;
+    --scroll:#232a32; --scroll2:#313a44; --sel:#3a2f22; --chart-line:#181e25;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI","Noto Sans SC",sans-serif;
+  }
+  /* 白主题：同一套变量换值，布局不动 */
+  :root.light{
+    --bg:#f6f7f9; --panel:#ffffff; --panel2:#f1f3f6; --panel3:#e7ebf0;
+    --line:#e2e6ec; --line2:#ccd3dc;
+    --text:#1b2027; --dim:#5b6572; --dimmer:#8b939f;
+    --accent:#d5862f; --ok:#158a66; --bad:#ca464d; --info:#3c6dc9;
+    --on-accent:#ffffff; --hoverline:#c3cbd7; --danger-bg:#fbeaeb;
+    --item-text:#272c33; --top-a:#fbfcfd;
+    --stop-border:#f0cdd0; --stop-bg:#fdf2f3;
+    --ask-bg:#f7f9fb; --ask-text:#2e343c; --say:#20262d;
+    --code-bg:#f0f3f7; --code-text:#8a4a12;
+    --pre-bg:#f8fafc; --pre-text:#39404a; --strong:#000; --toolpre:#3d444d;
+    --fade:#ffffff; --ok-border:#bfe3d5; --ok-bg:#eefaf5;
+    --bad-border:#f0cdd0; --bad-bg:#fdf2f3; --bad-text:#b83b41;
+    --final-grad:#eefaf5; --stat:#1b2027; --json:#4a5460;
+    --scroll:#d6dbe2; --scroll2:#bcc4cf; --sel:#ffe9cf; --chart-line:#e6e9ee;
+  }
+  *{box-sizing:border-box}
+  /* 有些块自己写了 display:flex，会盖掉 hidden 的默认 display:none——统一钉死 */
+  [hidden]{display:none !important}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font:13px/1.6 var(--sans); display:flex; overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--sel)}
+  *::-webkit-scrollbar{width:8px;height:8px}
+  *::-webkit-scrollbar-track{background:transparent}
+  *::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:4px}
+  *::-webkit-scrollbar-thumb:hover{background:var(--scroll2)}
+  button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+  input,textarea,select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);
+    border-radius:7px;padding:6px 9px;outline:none;transition:border-color .15s}
+  input:focus,textarea:focus,select:focus{border-color:var(--line2)}
+  ::placeholder{color:var(--dimmer)}
+
+  /* ---------- rail ---------- */
+  .rail{width:236px;flex:0 0 236px;background:var(--panel);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;height:100%}
+  .brand{padding:18px 18px 14px;display:flex;align-items:baseline;gap:8px}
+  .brand b{font-size:15px;letter-spacing:.02em}
+  .brand span{font:10px/1 var(--mono);letter-spacing:.14em;color:var(--dimmer)}
+  .brand .ver{font:10px/1 var(--mono);color:var(--dimmer);opacity:.75;margin-left:-2px}
+  .themebtn{margin-left:auto;font-size:13px;line-height:1;color:var(--dimmer);padding:3px 6px;border-radius:6px}
+  .themebtn:hover{color:var(--text);background:var(--panel2)}
+  .new{margin:0 12px 14px;padding:9px 12px;border:1px solid var(--line2);border-radius:8px;
+    background:var(--panel2);text-align:left;transition:background .15s,border-color .15s}
+  .new:hover{background:var(--panel3);border-color:var(--hoverline)}
+  .new b{color:var(--accent)}
+  .hist-head{padding:4px 18px 8px;font:10px/1 var(--sans);letter-spacing:.08em;color:var(--dimmer)}
+  .hist{flex:1;overflow-y:auto;padding:0 8px 12px}
+  .hist-row{position:relative}
+  .hist-acts{position:absolute;right:5px;top:5px;display:flex;gap:2px;opacity:0;transition:opacity .12s}
+  .hist-row:hover .hist-acts{opacity:1}
+  .hist-acts button{width:21px;height:21px;border-radius:5px;border:1px solid transparent;
+    background:var(--panel);color:var(--dim);font:11px/1 var(--sans);cursor:pointer}
+  .hist-acts button:hover{background:var(--panel3);color:var(--text)}
+  .hist-acts button.del:hover{background:var(--danger-bg);color:var(--bad)}
+  .hist-acts button.armed{width:auto;padding:0 5px;color:var(--bad);background:var(--danger-bg);
+    border-color:var(--bad-border);letter-spacing:0}
+  .hist-item{width:100%;text-align:left;padding:8px 60px 8px 10px;border-radius:7px;display:block;margin-bottom:2px;
+    border-left:2px solid transparent}
+  .hist-item:hover{background:var(--panel2)}
+  .hist-item.on{background:var(--panel3)}
+  .hist-row.live .hist-item{border-left-color:var(--accent)}
+  .hist-item .t{display:block;color:var(--item-text);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hist-item .s{display:block;color:var(--dimmer);font:10.5px/1.5 var(--sans);margin-top:2px}
+  /* 子代理：缩进一点、标一下，和主会话区分开 */
+  .hist-item .submark{font-style:normal;color:var(--accent);font-size:10.5px;opacity:.9}
+  .hist-row[data-sub="1"] .hist-item{padding-left:20px}
+  /* 子代理折在主卡片下面：默认只一行提示，点开才列出它们 */
+  .subwrap{padding:0 8px 4px 16px}
+  .subtoggle{display:flex;align-items:center;gap:5px;width:100%;text-align:left;
+    padding:3px 6px;border-radius:6px;color:var(--dim);font:10.5px/1.7 var(--sans)}
+  .subtoggle:hover{background:var(--panel2);color:var(--text)}
+  .subtoggle .caret{color:var(--dimmer);transition:transform .12s}
+  .subtoggle .sb{color:var(--accent);margin-left:2px}
+  .sublist{padding:2px 0 2px 10px;margin-left:5px;border-left:1px dashed var(--line2)}
+  .subitem{width:100%;text-align:left;padding:4px 8px;border-radius:6px;display:block;border-left:2px solid transparent}
+  .subitem:hover{background:var(--panel2)}
+  .subitem.on{background:var(--panel3)}
+  .subitem.live{border-left-color:var(--accent)}
+  .subitem .st{display:block;color:var(--item-text);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .subitem .ss{display:block;color:var(--dimmer);font:10px/1.5 var(--sans)}
+  .subitem .ss .sb{color:var(--accent)}
+  .hist-item .rb{display:block;color:var(--accent);font:10.5px/1.5 var(--sans);margin-top:1px}
+  .hist-item .rb:empty{display:none}
+  .hist-edit{padding:3px 4px 4px}
+  .hist-edit input{width:100%;box-sizing:border-box;padding:5px 7px;border-radius:6px;
+    border:1px solid var(--line2);background:var(--panel2);color:var(--text);font:12px/1.5 var(--sans)}
+  .hist-edit .row{display:flex;gap:6px;margin-top:5px}
+  .hist-edit button{padding:3px 9px;border-radius:6px;border:1px solid var(--line);
+    background:var(--panel);color:var(--dim);font:11px/1.6 var(--sans);cursor:pointer}
+  .hist-edit button.ok{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .rail-foot{padding:12px 16px;border-top:1px solid var(--line);color:var(--dimmer);
+    font:10.5px/1.6 var(--sans)}
+  .rail-foot b{color:var(--dim);font-weight:500}
+
+  /* ---------- stage ---------- */
+  .stage{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
+  .top{border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--top-a),var(--bg))}
+  .taskwrap{padding:14px 22px 10px;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+  .taskwrap #task{order:1;flex:1 1 100%}
+  .taskwrap .shotbar{order:2;flex:1 1 100%}
+  .taskwrap .tools2{order:3;display:flex;align-items:center;gap:8px;flex:1 1 auto}
+  .taskwrap .run{order:4}
+  .shotbar{display:flex;gap:8px;flex-wrap:wrap}
+  .shot{position:relative;border:1px solid var(--line);border-radius:7px;padding:3px 6px;background:var(--panel);
+    font:11px/1.4 var(--sans);color:var(--dim);display:flex;align-items:center;gap:6px}
+  .shot img{width:44px;height:33px;object-fit:cover;border-radius:4px;display:block}
+  .shot button{border:none;background:none;color:var(--dimmer);cursor:pointer;font-size:13px;padding:0 2px}
+  .shot button:hover{color:var(--bad)}
+  .attach{padding:5px 10px;font:12px/1.5 var(--sans);border:1px solid var(--line);border-radius:7px;
+    background:var(--panel);color:var(--dim);cursor:pointer}
+  .attach:hover{border-color:var(--line2);color:var(--text)}
+  #attachHint{font:11px/1.4 var(--sans);color:var(--dimmer)}
+  .cfgmini{display:none;padding:0 22px 10px}
+  .cfgmini button{padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);
+    color:var(--dim);font:11.5px/1.6 var(--sans);cursor:pointer;max-width:100%;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cfgmini button:hover{border-color:var(--line2);color:var(--text)}
+  #task{flex:1;min-height:46px;max-height:180px;resize:none;background:var(--panel);
+    border-color:var(--line);line-height:1.6;padding:10px 12px}
+  .run{background:var(--accent);color:var(--on-accent);font-weight:600;padding:10px 18px;border-radius:8px;
+    transition:filter .15s,opacity .15s}
+  .run:hover{filter:brightness(1.06)}
+  .run:disabled{opacity:.35;cursor:not-allowed}
+  .new:disabled{opacity:.4;cursor:not-allowed}
+  .stop{border:1px solid var(--stop-border);color:var(--bad);padding:10px 16px;border-radius:8px;background:var(--stop-bg)}
+  .cfg{display:flex;gap:14px;flex-wrap:wrap;padding:0 22px 12px;align-items:center}
+  .f{display:flex;align-items:center;gap:6px}
+  .f label{font:10.5px/1 var(--sans);letter-spacing:.02em;color:var(--dimmer);white-space:nowrap}
+  .f input,.f select{padding:4px 8px;font-size:12px;background:transparent;border-color:transparent}
+  .f input:hover,.f select:hover{border-color:var(--line)}
+  .f input:focus,.f select:focus{border-color:var(--line2);background:var(--panel2)}
+  .f input.w-sm{width:60px}.f input.w-md{width:130px}.f input.w-lg{width:230px}
+  .f.col{flex-direction:column;align-items:stretch;gap:4px}
+  .f.col textarea{width:100%;padding:6px 8px;font:11.5px/1.55 var(--mono);background:transparent;
+    border-color:var(--line);resize:vertical;min-height:34px}
+  .f .fine{font:10.5px/1.6 var(--sans);color:var(--dimmer)}
+  /* 路径这一格给个常显边框：它既能手打也能点「选择…」，得看出是个框 */
+  #workdir{border-color:var(--line);background:var(--panel)}
+  /* 接口地址常常很长，别让它被截断得看不出结尾有没有 /v1 */
+  #base_url{width:262px;text-align:left}
+  /* 密钥格里写的可能是 16 个字符的变量名，别截成 DEEPSEEK_API_K 让人以为少打了一位 */
+  #api_key_env{width:158px;text-align:left}
+  .f input[disabled]{opacity:.4;cursor:not-allowed}
+  .f .chk{display:inline-flex;align-items:center;gap:4px;margin-left:4px;font:10.5px/1 var(--sans);
+    color:var(--dimmer);cursor:pointer;user-select:none}
+  .f .chk:hover{color:var(--dim)}
+  .f .chk input{accent-color:var(--accent);width:12px;height:12px;margin:0;padding:0}
+  .f .pick{padding:3px 8px;margin-left:4px;border:1px solid var(--line2);border-radius:6px;
+    background:var(--panel2);color:var(--dim);font:11px/1.6 var(--sans);white-space:nowrap;
+    transition:color .12s,border-color .12s}
+  .f .pick:hover{color:var(--text);border-color:var(--hoverline)}
+  .f .pick:disabled{opacity:.45;cursor:default}
+  .adv{padding:0 22px 10px}
+  .adv summary{font:10.5px/1 var(--sans);letter-spacing:.02em;color:var(--dimmer);cursor:pointer;
+    padding:4px 0;list-style:none}
+  .adv summary::-webkit-details-marker{display:none}
+  .adv summary:before{content:"› ";transition:transform .15s;display:inline-block}
+  .adv[open] summary:before{transform:rotate(90deg)}
+  .adv .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(246px,1fr));gap:8px 16px;padding:8px 0 4px}
+  .adv .f{justify-content:space-between}
+  .adv .f input{width:104px;text-align:right;flex:0 0 auto}
+
+  /* ---------- feed ---------- */
+  .feed{flex:1;overflow-y:auto;padding:22px 0 40px;scroll-behavior:smooth}
+  .wrap{max-width:860px;margin:0 auto;padding:0 26px}
+  .empty{max-width:520px;margin:9vh auto 0;text-align:center;color:var(--dim)}
+  .empty .glyph{font:700 44px/1 var(--mono);color:var(--accent);opacity:.75;letter-spacing:-2px;margin-bottom:22px}
+  .eg{display:flex;flex-direction:column;gap:6px;text-align:left}
+  .eg button{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);
+    color:var(--dim);font-size:12.5px;transition:all .15s}
+  .eg button:hover{border-color:var(--line2);color:var(--text);background:var(--panel2)}
+
+  .turnmark{display:flex;align-items:center;gap:10px;margin:26px 0 14px;color:var(--dimmer);
+    font:11px/1 var(--sans);letter-spacing:.06em}
+  .turnmark:after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* 每一轮：可折叠。跑完自动收，点标题展开，仪表栏能一键全收/全开 */
+  details.turn{margin:22px 0 10px;border-top:1px solid var(--line)}
+  details.turn>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;
+    padding:9px 2px 9px;color:var(--dimmer);font:11px/1 var(--sans);letter-spacing:.06em}
+  details.turn>summary::-webkit-details-marker{display:none}
+  details.turn>summary:hover{color:var(--dim)}
+  details.turn>summary .tn{display:inline-flex;align-items:center;gap:6px}
+  details.turn>summary .tn:before{content:"▸";font-size:10px;transition:transform .12s;display:inline-block}
+  details.turn[open]>summary .tn:before{transform:rotate(90deg)}
+  details.turn>summary .tm{color:var(--dimmer);opacity:.85}
+  details.turn[open]>summary .tm{opacity:0}
+  details.turn .t-body{padding-top:2px}
+
+  /* 一层：一次提问下的所有轮次收在一起；点开才看见有哪几轮，再点一轮才看见命令 */
+  details.seg{margin:10px 0 6px}
+  details.seg>summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;
+    padding:8px 11px;border:1px solid var(--line);border-radius:7px;background:var(--panel);
+    color:var(--dim);font:11px/1.4 var(--sans)}
+  details.seg>summary::-webkit-details-marker{display:none}
+  details.seg>summary:hover{border-color:var(--line2);background:var(--panel2)}
+  details.seg>summary .sl{display:inline-flex;align-items:center;gap:6px;color:var(--item-text);letter-spacing:.04em}
+  details.seg>summary .sl:before{content:"▸";font-size:10px;color:var(--dimmer);transition:transform .12s;display:inline-block}
+  details.seg[open]>summary .sl:before{transform:rotate(90deg)}
+  details.seg>summary .sm{margin-left:auto;color:var(--dimmer);font-size:10.5px;letter-spacing:0}
+  details.seg .seg-body{padding:0 0 0 11px;margin-top:3px;border-left:1px solid var(--line)}
+  details.seg .seg-body details.turn:first-child{margin-top:12px}
+  .foldbtn{margin-left:auto;padding:4px 9px;border:1px solid var(--line);border-radius:6px;
+    background:var(--panel);color:var(--dim);font:11px/1.4 var(--sans);cursor:pointer}
+  .foldbtn:hover{border-color:var(--line2);color:var(--text)}
+
+  .ask{border:1px solid var(--line);background:var(--ask-bg);border-radius:8px;padding:11px 14px;
+    margin:0 0 6px;font-size:13.5px;line-height:1.7;color:var(--ask-text);white-space:pre-wrap;position:relative}
+  .ask .lab{display:block;font:10.5px/1 var(--sans);letter-spacing:.04em;color:var(--dimmer);margin-bottom:7px}
+  .ask .acts{position:absolute;top:8px;right:10px;display:flex;gap:6px;opacity:.32;transition:opacity .12s}
+  .ask:hover .acts{opacity:1}
+  .ask .acts button{padding:2px 7px;font:11px/1.5 var(--sans);border:1px solid var(--line);
+    border-radius:5px;background:var(--panel);color:var(--dim);cursor:pointer}
+  .ask .acts button:hover{border-color:var(--line2);color:var(--text)}
+  .ask .acts button[data-act="del"]:hover{color:var(--bad);border-color:var(--bad-border)}
+  .ask textarea.askedit{width:100%;box-sizing:border-box;padding:8px 9px;font:13px/1.7 var(--sans);
+    border:1px solid var(--line2);border-radius:6px;background:var(--panel2);color:var(--text);resize:vertical}
+  .ask .askacts{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .ask .askacts button{padding:4px 10px;font:12px/1.6 var(--sans);border-radius:6px;
+    border:1px solid var(--line);background:var(--panel);color:var(--dim);cursor:pointer}
+  .ask .askacts button.ok{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .ask .askacts .fine{font:11px/1.5 var(--sans);color:var(--dimmer)}
+
+  .say{margin:0 0 14px}
+  .say-role{font:10.5px/1 var(--sans);letter-spacing:.04em;color:var(--dimmer);margin-bottom:7px}
+  .say-body{white-space:pre-wrap;font-size:14px;line-height:1.85;color:var(--say)}
+  .say-body code{font:12.5px var(--mono);background:var(--code-bg);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;color:var(--code-text)}
+  .say-body pre.code{background:var(--pre-bg);border:1px solid var(--line);border-radius:8px;
+    padding:12px 14px;overflow-x:auto;font:12.5px/1.7 var(--mono);color:var(--pre-text);white-space:pre;margin:10px 0}
+  .say-body strong{color:var(--strong)}
+
+  .tool{border:1px solid var(--line);border-radius:9px;background:var(--panel);margin:0 0 12px;overflow:hidden}
+  .tool-head{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;background:var(--panel2)}
+  .tool-head:hover{background:var(--panel3)}
+  .chip{font:10px/1 var(--mono);letter-spacing:.08em;color:var(--on-accent);background:var(--accent);
+    padding:3px 6px;border-radius:4px;flex:0 0 auto;text-transform:lowercase}
+  .cmd{flex:1;min-width:0;font:12px/1.5 var(--mono);color:var(--ask-text);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .tmeta{display:flex;gap:8px;align-items:center;flex:0 0 auto;font:11px/1 var(--sans);color:var(--dimmer)}
+  .badge-ok{color:var(--ok)} .badge-bad{color:var(--bad)} .badge-wait{color:var(--dim)}
+  .tool-body{border-top:1px solid var(--line);display:none}
+  .tool.open .tool-body{display:block}
+  .tool pre{margin:0;padding:11px 13px;font:12px/1.65 var(--mono);color:var(--toolpre);
+    max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+  .tool pre.more{max-height:160px;overflow:hidden;position:relative}
+  .tool pre.more:after{content:"";position:absolute;inset:auto 0 0 0;height:46px;
+    background:linear-gradient(transparent,var(--fade))}
+  .expand{padding:0 13px 9px;font:11px/1 var(--sans);color:var(--info);cursor:pointer}
+
+  .editnote{display:inline-flex;align-items:center;gap:6px;font:11px/1 var(--sans);
+    color:var(--ok);border:1px dashed var(--ok-border);background:var(--ok-bg);border-radius:5px;
+    padding:4px 7px;margin:-4px 0 12px}
+  .editnote.bad{color:var(--bad);border-color:var(--bad-border);background:var(--stop-bg)}
+
+  .final{border-left:2px solid var(--ok);background:linear-gradient(90deg,var(--final-grad),transparent);
+    padding:12px 16px;border-radius:0 8px 8px 0;margin:4px 0 14px;white-space:pre-wrap;
+    font-size:14px;line-height:1.8}
+  .final .lab{font:10.5px/1 var(--sans);letter-spacing:.04em;color:var(--ok);margin-bottom:8px;display:block}
+  /* 回复里贴的图：撑满可用宽度、点一下开原图 */
+  .mdimg{display:block;max-width:100%;height:auto;margin:10px 0;border-radius:7px;
+    border:1px solid var(--line);cursor:zoom-in;background:var(--panel)}
+  .sysmsg{font:12px/1.6 var(--sans);color:var(--dim);padding:8px 12px;border:1px solid var(--line);
+    border-radius:7px;margin:0 0 12px;background:var(--panel)}
+  .sysmsg.bad{color:var(--bad-text);border-color:var(--bad-border);background:var(--bad-bg)}
+  .final.goal{border-left-color:var(--warn, #c98a2e)}
+  .final.goal .lab{color:var(--warn, #c98a2e)}
+  .waiting{border:1px solid var(--warn, #c98a2e);background:var(--panel);border-radius:9px;
+    padding:12px 15px;margin:2px 0 14px}
+  .waiting .wt{font:11.5px/1.4 var(--sans);color:var(--warn, #c98a2e);margin-bottom:7px}
+  .waiting .wq{font-size:14px;line-height:1.75;white-space:pre-wrap}
+
+  /* ---------- 危险命令确认 ---------- */
+  .confirm{border:1px solid var(--bad-border);background:var(--bad-bg);border-radius:9px;
+    padding:12px 14px;margin:0 0 12px}
+  .confirm .why{color:var(--bad-text);font-size:13px;line-height:1.6;margin-bottom:8px}
+  .confirm .why b{font-weight:600}
+  .confirm pre{margin:0;padding:9px 11px;background:var(--pre-bg);border:1px solid var(--line);
+    border-radius:6px;font:12px/1.6 var(--mono);color:var(--pre-text);white-space:pre-wrap;
+    word-break:break-word;max-height:180px;overflow:auto}
+  .confirm .acts{display:flex;gap:8px;margin-top:10px;align-items:center}
+  .confirm .acts .fine{font:11px/1.5 var(--sans);color:var(--dimmer);margin-left:auto}
+  .confirm button{padding:6px 12px;border-radius:6px;font-size:12px;border:1px solid var(--line2);
+    background:var(--panel);color:var(--text)}
+  .confirm button.allow{border-color:var(--bad-border);color:var(--bad);background:var(--panel)}
+  .confirm button:disabled{opacity:.45;cursor:default}
+  .confirm.answered{opacity:.55}
+  .confirm.answered .acts{display:none}
+
+  /* ---------- 流式（模型正在写） ---------- */
+  .live{flex:0 0 auto;border-top:1px solid var(--line);background:var(--panel);
+    padding:9px 22px 11px;max-height:200px;overflow:auto}
+  .live-head{display:flex;gap:8px;align-items:center;font:10.5px/1 var(--sans);letter-spacing:.04em;
+    color:var(--dimmer);margin-bottom:6px}
+  .live-head .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:p 1.2s infinite}
+  .live-body{white-space:pre-wrap;word-break:break-word;font:12.5px/1.75 var(--mono);color:var(--say)}
+  .live-body .reason{color:var(--dimmer);display:block;border-left:2px solid var(--line2);
+    padding-left:8px;margin-bottom:7px;white-space:pre-wrap}
+  .live-body .caret{display:inline-block;width:6px;height:13px;background:var(--accent);
+    vertical-align:-2px;animation:p 1s infinite}
+  /* 这条任务还在后台跑、界面却没跟上：别让人以为它停了 */
+  .lost{flex:0 0 auto;display:flex;gap:10px;align-items:center;padding:8px 22px;
+    border-top:1px solid var(--line);background:var(--panel2);font:12px/1.4 var(--sans);color:var(--say)}
+  .lost .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:p 1.2s infinite}
+  .lost button{margin-left:auto;padding:4px 10px;border:1px solid var(--line2);border-radius:6px;
+    background:var(--panel);color:var(--text);font:12px/1 var(--sans)}
+  .lost button:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* ---------- 侧栏：运行中 ---------- */
+  .runs{padding:0 8px 4px}
+  .run-chip{display:block;width:100%;text-align:left;padding:7px 10px;border-radius:7px;
+    border:1px solid var(--line);background:var(--panel2);margin-bottom:4px}
+  .run-chip:hover{border-color:var(--line2)}
+  .run-chip.on{border-color:var(--accent)}
+  .run-chip .t{display:block;font-size:12px;color:var(--item-text);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .run-chip .s{display:block;font:10.5px/1.5 var(--sans);color:var(--accent);margin-top:1px}
+
+  /* ---------- meter ---------- */
+  .meter{border-top:1px solid var(--line);background:var(--panel);display:flex;align-items:center;
+    gap:22px;padding:9px 22px;height:52px;flex:0 0 52px}
+  .stat{display:flex;flex-direction:column;gap:3px;min-width:64px}
+  .stat b{font:13px/1 var(--mono);color:var(--stat);font-weight:500}
+  .stat span{font:10px/1 var(--sans);letter-spacing:.02em;color:var(--dimmer)}
+  .stat.cost b{color:var(--accent)}
+  #spark{flex:1;height:34px;min-width:80px;opacity:.9}
+  .pulse{width:6px;height:6px;border-radius:50%;background:var(--ok);margin-left:auto;
+    box-shadow:0 0 0 0 rgba(85,195,158,.6);animation:p 1.6s infinite}
+  @keyframes p{0%{box-shadow:0 0 0 0 rgba(85,195,158,.5)}70%{box-shadow:0 0 0 7px rgba(85,195,158,0)}100%{box-shadow:0 0 0 0 rgba(85,195,158,0)}}
+
+  /* ---------- drawer ---------- */
+  .drawer{width:300px;flex:0 0 300px;border-left:1px solid var(--line);background:var(--panel);
+    display:flex;flex-direction:column;height:100%}
+  .drawer h2{font:11px/1 var(--sans);letter-spacing:.04em;color:var(--dimmer);
+    margin:0;padding:16px 16px 10px;font-weight:500}
+  .dsec{padding:0 16px 16px;border-bottom:1px solid var(--line)}
+  #chart{width:100%;height:110px;display:block}
+  .dstat{display:flex;justify-content:space-between;font:11.5px/1.9 var(--sans);color:var(--dim)}
+  .dstat b{color:var(--ask-text);font-weight:500;font-family:var(--mono);font-size:11px}
+  .tabs{display:flex;gap:4px;padding:10px 16px 6px}
+  .tabs button{font:11px/1 var(--sans);letter-spacing:.02em;color:var(--dimmer);
+    padding:6px 8px;border-radius:5px}
+  .tabs button.on{background:var(--panel3);color:var(--text)}
+  .tabs .editmem{margin-left:auto;font-size:11px;padding:6px 9px;border:1px solid var(--line);
+    border-radius:5px;background:var(--panel);color:var(--dim)}
+  .tabs .editmem:hover{color:var(--text);border-color:var(--line2)}
+  .tabs .editmem.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .jsonbox{flex:1;overflow:auto;margin:0;padding:12px 16px 20px;font:11px/1.7 var(--mono);
+    color:var(--json);white-space:pre-wrap;word-break:break-word}
+  #membox{background:var(--panel);color:var(--json);border:1px solid var(--line);border-radius:6px;
+    font:11px/1.7 var(--mono);padding:10px 12px;margin:8px 14px 14px}
+  .hint{font:11px/1.7 var(--sans);color:var(--dimmer);padding:10px 16px 0}
+  /* 窗口不是浏览器：宽度不够时先收窄两侧，而不是把"上下文"面板整个藏掉 */
+  @media (max-width:1180px){
+    .rail{width:200px;flex-basis:200px}
+    .drawer{width:256px;flex-basis:256px}
+    .wrap{padding:0 18px}
+    .cfg{gap:10px;padding:0 18px 10px}
+    .f input.w-lg{width:190px}
+    .taskwrap{padding:12px 18px 8px}
+  }
+  @media (max-width:980px){ .drawer{display:none} }
+  @media (max-width:820px){ .rail{display:none} }
+</style>
+</head>
+<body>
+
+<aside class="rail">
+  <div class="brand"><b>空手</b><span>KONGSHOU</span><em class="ver" id="ver"></em><button class="themebtn" id="themeBtn" title="切换深浅色">☾</button></div>
+  <button class="new" id="newBtn"><b>＋</b> 新任务</button>
+  <div class="runs" id="runs"></div>
+  <div class="hist-head">历史</div>
+  <div class="hist" id="hist"></div>
+  <div class="rail-foot">
+    <div><b>终端</b> <span id="f-shell">—</span></div>
+    <div><b>会话</b> <span id="f-dir">—</span></div>
+  </div>
+</aside>
+
+<main class="stage">
+  <div class="top">
+    <div class="taskwrap">
+      <textarea id="task" rows="2" placeholder=""></textarea>
+      <div class="shotbar" id="shotbar" hidden></div>
+      <div class="tools2">
+        <button class="attach" id="attachBtn" title="贴图：截图直接 Ctrl+V，或点这里选文件">🖼 图片</button>
+        <label class="chk" title="目标模式：它只汇报不动手时会自动再给一轮；真做完了要自己写 [GOAL: done] 收尾"><input type="checkbox" id="autoGo" />自动继续</label>
+        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden />
+      </div>
+      <button class="run" id="runBtn">运行 <span style="opacity:.55;font-weight:400">↵</span></button>
+      <button class="stop" id="stopBtn" hidden>停止</button>
+    </div>
+    <div class="cfgmini" id="cfgMini"><button id="cfgMiniBtn">⚙ <span id="cfgMiniText"></span></button></div>
+    <div id="cfgAll">
+    <div class="cfg">
+      <div class="f"><label>服务商</label>
+        <select id="provider">
+          <option value="mock">模拟（无需密钥）</option>
+          <option value="deepseek">DeepSeek</option>
+          <option value="openai">OpenAI 兼容</option>
+          <option value="anthropic">Anthropic</option>
+          <option value="azure">Azure OpenAI</option>
+          <option value="responses">OpenAI Responses</option>
+        </select>
+      </div>
+      <div class="f"><label>模型</label><input id="model" class="w-md" value="mock-model" /></div>
+      <div class="f"><label title="累计估算花费上限，美元；跑完一轮超过它就停。勾「不限」则不按花费停。" style="cursor:help">预算 $</label><input id="budget" class="w-sm" value="5" /><label class="chk" title="不限预算：不会因为花费停下"><input type="checkbox" id="budgetInf" checked />不限</label></div>
+      <div class="f"><label>目录</label><input id="workdir" class="w-lg" value="" title="" /><button class="pick" id="pickDir" title="选一个文件夹作为工作目录">选择…</button></div>
+    </div>
+    <details class="adv">
+      <summary>高级设置</summary>
+      <div class="grid">
+        <div class="f"><label>接口地址</label><input id="base_url" placeholder="默认官方" /></div>
+        <div class="f"><label title="可以填 key 本身（sk-…），也可以填环境变量名（OPENAI_API_KEY）">密钥</label><input id="api_key_env" placeholder="sk-… 或 OPENAI_API_KEY" /></div>
+        <div class="f"><label title="auto 跟随模型默认；off 会尽量让它不思考（有的模型关不掉）">思考</label>
+          <select id="thinking"><option value="auto">默认</option><option value="on">开</option><option value="off">关</option></select>
+        </div>
+        <div class="f"><label title="思考力度档位，模型不认会被自动丢弃">强度</label>
+          <select id="reasoning_effort"><option value="">默认</option><option value="low">低</option><option value="medium">中</option><option value="high">高</option><option value="max">最高</option></select>
+        </div>
+        <div class="f"><label>最大轮次</label><input id="max_turns" value="80" /><label class="chk" title="不限轮次：只受预算、停止按钮和模型自己收工约束"><input type="checkbox" id="turnsInf" />不限</label></div>
+        <div class="f"><label>默认超时（秒）</label><input id="default_timeout" value="120" /></div>
+        <div class="f"><label title="删根目录、格式化磁盘、改启动项、下载即执行这类命令，先摆到你面前问一句">危险命令</label>
+          <label class="chk" title="关掉就是完全放任：模型想跑什么都直接跑"><input type="checkbox" id="confirmRisky" checked />先确认</label>
+        </div>
+        <div class="f"><label>输入价 $/百万</label><input id="price_input" value="0" /></div>
+        <div class="f"><label>缓存读 $/百万</label><input id="price_cache_read" value="0" /></div>
+        <div class="f"><label>缓存写 $/百万</label><input id="price_cache_write" value="0" /></div>
+        <div class="f"><label>输出价 $/百万</label><input id="price_output" value="0" /></div>
+        <div class="f col" style="grid-column:1/-1"><label title="原样并入请求体的任意字段，各家的私有开关都写这里">额外参数</label>
+          <textarea id="extra_body" rows="2" placeholder='{"thinking":{"type":"disabled"}}'></textarea>
+          <div class="fine">JSON，原样并入请求体。各家私有开关写这里；写错或模型不认，会自动丢弃并提示，不会让这一轮失败。</div>
+        </div>
+        <div class="hint" style="grid-column:1/-1">这四格只写在本机，用来把 token 折算成钱：接口只回 token 数，不回金额，单价照服务商价目表填。全填 0 就只数 token、不算钱，预算也不会生效。</div>
+      </div>
+    </details>
+    </div>
+  </div>
+
+  <div class="feed" id="feed">
+    <div class="wrap" id="wrap">
+      <div class="empty">
+        <div class="glyph">&gt;_</div>
+        <div class="eg">
+          <button data-t="数一下这个目录里有多少文件，按扩展名分组，写成 report.md">统计目录结构，输出 report.md</button>
+          <button data-t="生成 100 行随机 CSV，清洗去重后转成 JSON，并校验行数">造数据 → 清洗 → 校验</button>
+          <button data-t="跑一个 30 秒的模拟计算，期间不要轮询，结束后报告结果">跑一个长任务（练习自设超时）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lost" id="lostBar" hidden>
+    <span class="dot"></span><span id="lostText"></span>
+    <button id="lostBtn">接回实时</button>
+  </div>
+
+  <div class="live" id="live" hidden>
+    <div class="live-head"><span class="dot"></span><span id="livePhase">模型正在写…</span></div>
+    <div class="live-body" id="liveBody"></div>
+  </div>
+
+  <div class="meter">
+    <div class="stat"><b id="m-turn">0</b><span>轮次</span></div>
+    <div class="stat"><b id="m-ctx">0</b><span>上下文</span></div>
+    <div class="stat cost"><b id="m-cost">$0.0000</b><span>花费</span></div>
+    <div class="stat"><b id="m-time">0:00</b><span>耗时</span></div>
+    <canvas id="spark"></canvas>
+    <button class="foldbtn" id="foldBtn" title="把每一轮的思考过程收起来，只看结论">收起过程</button>
+    <div class="pulse" id="pulse" hidden></div>
+  </div>
+</main>
+
+<aside class="drawer">
+  <h2>上下文</h2>
+  <div class="dsec">
+    <canvas id="chart"></canvas>
+    <div class="dstat"><span>峰值</span><b id="d-peak">0</b></div>
+    <div class="dstat"><span>修剪次数</span><b id="d-edits">0</b></div>
+    <div class="dstat"><span>累计输入</span><b id="d-in">0</b></div>
+    <div class="hint">绿点 = 模型改写了自己的上下文；线 = 每轮真实发出去的 token。</div>
+  </div>
+  <div class="tabs">
+    <button class="on" data-tab="transcript">记忆文件</button>
+    <button data-tab="prompt">系统提示</button>
+    <button class="editmem" id="editMem" title="直接改这一份内容，保存后下一轮生效">编辑</button>
+  </div>
+  <pre class="jsonbox" id="jsonbox">运行后显示。</pre>
+</aside>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtT = s => { s=Math.round(s||0); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
+const fmtN = n => n>=1e6 ? (n/1e6).toFixed(2)+"M" : n>=1000 ? (n/1000).toFixed(1)+"K" : String(n||0);
+
+let runId=null, runParent="", ctxSeries=[], edits=0, pending=[], pollToken=null, liveTimer=null, activeRuns=[];
+let lastSessions=[], renaming=null;
+/* 每条会话已经画到第几个事件：切走再切回来时从这里续，不重画也不漏画 */
+let seen={};
+/* 用户点了停止、或者跟随断过：不要自动接回去，免得他刚停下的任务自己又"活"过来 */
+let noAuto=new Set();
+/* 刚按过停止的会话：它还没真正结束时，别在底下继续喊"还在后台跑" */
+let stopped=new Set();
+
+/* ---------- settings ---------- */
+const FIELDS = ["provider","model","budget","workdir","base_url","api_key_env","max_turns","default_timeout",
+                "price_input","price_cache_read","price_cache_write","price_output",
+                "thinking","reasoning_effort","extra_body"];
+const PRESETS = {
+  mock:      {model:"mock-model", price_input:2, price_cache_read:0, price_cache_write:0, price_output:8, base_url:""},
+  deepseek:  {model:"deepseek-chat", price_input:0.28, price_cache_read:0.028, price_cache_write:0, price_output:0.42,
+              base_url:"https://api.deepseek.com/v1"},
+  openai:    {model:"gpt-5.2",    price_input:10, price_cache_read:1, price_cache_write:12.5, price_output:30, base_url:""},
+  anthropic: {model:"claude-opus-4-6", price_input:15, price_cache_read:1.5, price_cache_write:18.75, price_output:75, base_url:""},
+  azure:     {model:"gpt-5.2",    price_input:10, price_cache_read:1, price_cache_write:12.5, price_output:30, base_url:""},
+  responses: {model:"gpt-5.2",    price_input:10, price_cache_read:1, price_cache_write:12.5, price_output:30, base_url:""},
+};
+let lastBudget="5", lastTurns="80";
+function loadCfg(){
+  const saved = JSON.parse(localStorage.getItem("kongshou.cfg")||"{}");
+  FIELDS.forEach(k=>{ if(saved[k]!==undefined && $("#"+k)) $("#"+k).value = saved[k]; });
+  if(!$("#workdir").value) $("#workdir").value = saved.workdir || "workspace";
+  if(($("#budget").value||"").trim()) lastBudget = $("#budget").value.trim();
+  if(($("#max_turns").value||"").trim()) lastTurns = $("#max_turns").value.trim();
+  $("#budgetInf").checked = saved.budgetInf === undefined ? true : !!saved.budgetInf;
+  $("#turnsInf").checked = saved.turnsInf === undefined ? false : !!saved.turnsInf;
+  $("#confirmRisky").checked = saved.confirmRisky === undefined ? true : !!saved.confirmRisky;
+  syncBudget();
+  syncTurns();
+  syncDirTitle();
+  syncUrlTitle();
+  syncKeyTitle();
+}
+function saveCfg(){
+  const o={}; FIELDS.forEach(k=>{ if($("#"+k)) o[k]=$("#"+k).value; });
+  if(!($("#budget").value||"").trim()) o.budget = lastBudget;   // 不限时也把上次的数值记住
+  o.budgetInf = $("#budgetInf").checked;
+  if(!($("#max_turns").value||"").trim()) o.max_turns = lastTurns;
+  o.turnsInf = $("#turnsInf").checked;
+  o.confirmRisky = $("#confirmRisky").checked;
+  localStorage.setItem("kongshou.cfg",JSON.stringify(o));
+}
+function syncTurns(){
+  const inf = $("#turnsInf").checked, el = $("#max_turns");
+  if(inf){
+    if((el.value||"").trim()) lastTurns = el.value.trim();
+    el.value=""; el.placeholder="∞";
+  }else if(!(el.value||"").trim()){
+    el.value = lastTurns || "80";
+  }
+  el.disabled = inf;
+}
+$("#turnsInf").addEventListener("change", ()=>{ syncTurns(); saveCfg(); });
+function syncBudget(){
+  const inf = $("#budgetInf").checked, el = $("#budget");
+  if(inf){
+    if((el.value||"").trim()) lastBudget = el.value.trim();
+    el.value=""; el.placeholder="∞";
+  }else if(!(el.value||"").trim()){
+    el.value = lastBudget || "5";
+  }
+  el.disabled = inf;
+}
+$("#budgetInf").addEventListener("change", ()=>{ syncBudget(); saveCfg(); });
+$("#confirmRisky").addEventListener("change", saveCfg);
+
+/* 目录：不再手打路径，弹系统选择框 */
+function syncDirTitle(){ $("#workdir").title = $("#workdir").value || "工作目录"; }
+$("#workdir").addEventListener("input", syncDirTitle);
+/* 地址太长时至少悬停能看全，免得 /v1 被截掉还不知道 */
+function syncUrlTitle(){ const b=$("#base_url"); b.title = b.value || "默认官方"; }
+$("#base_url").addEventListener("input", syncUrlTitle);
+function syncKeyTitle(){ const k=$("#api_key_env"); k.title = k.value.trim() ? k.value.trim() : "填 sk-… 或环境变量名都行"; }
+$("#api_key_env").addEventListener("input", syncKeyTitle);
+$("#pickDir").onclick=async()=>{
+  const btn=$("#pickDir"), label=btn.textContent;
+  btn.disabled=true; btn.textContent="选择中…";
+  try{
+    const r=await fetch("/api/pick-folder",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({initial:$("#workdir").value})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok) addSys(j.error||"打不开目录选择框",true);
+    else if(j.path){ $("#workdir").value=j.path; syncDirTitle(); saveCfg(); }
+  }catch(e){ addSys("打不开目录选择框："+e,true); }
+  finally{ btn.disabled=false; btn.textContent=label; }
+};
+const KEYENV = {mock:"", deepseek:"DEEPSEEK_API_KEY", openai:"OPENAI_API_KEY", anthropic:"ANTHROPIC_API_KEY",
+                azure:"AZURE_OPENAI_API_KEY", responses:"OPENAI_API_KEY"};
+$("#provider").addEventListener("change", e=>{
+  const p = PRESETS[e.target.value]; if(!p) return;
+  $("#model").value=p.model; ["price_input","price_cache_read","price_cache_write","price_output"]
+    .forEach(k=>$("#"+k).value=p[k]);
+  // 选 DeepSeek 直接把地址填好：少一个「/v1 到底要不要带」的坑
+  $("#base_url").value = p.base_url || "";
+  syncUrlTitle();
+  const known = Object.values(KEYENV);
+  const cur = $("#api_key_env").value.trim();
+  // 已经粘了真 key 就别动它；只有空着或还是上一个变量名时才换成这家的变量名
+  if(!cur || known.includes(cur)) $("#api_key_env").value = KEYENV[e.target.value] || "";
+  syncKeyTitle();
+  $("#base_url").placeholder = e.target.value==="azure"
+    ? "https://<资源名>.openai.azure.com" : "默认官方";
+  saveCfg();
+});
+FIELDS.forEach(k=>$("#"+k)?.addEventListener("change",saveCfg));
+
+/* ---------- render ---------- */
+let curBody=null, curSeg=null, curSegBody=null, askCount=0;
+function clearFeed(){
+  $("#wrap").innerHTML=""; pending=[]; curBody=null; curSeg=null; curSegBody=null; askCount=0;
+  const w=$("#wrap");
+  if(w) w.scrollTop=0;
+}
+function atBottom(){ const f=$("#feed"); return f.scrollHeight-f.scrollTop-f.clientHeight<120; }
+function scroll(force){ if(force||atBottom()) $("#feed").scrollTop=$("#feed").scrollHeight; }
+function host(){ return curBody || curSegBody || $("#wrap"); }
+
+/* 两次折叠：一次提问 = 一个 seg（第 1–8 轮）；seg 里是每轮的 turn；turn 里才是命令。
+   收起 seg 只看得到"第几轮到第几轮"；点开 seg 才看见有哪几轮；再点一轮才看见命令。 */
+function addAsk(text,follow){
+  const d=document.createElement("div"); d.className="ask";
+  d.dataset.user=String(askCount++);
+  d.innerHTML='<span class="lab">'+(follow?"追问":"任务")+'</span>'+
+    '<span class="txt"></span>'+
+    '<span class="acts"><button data-act="edit" title="改这句话，并从这儿重跑">改</button>'+
+    '<button data-act="del" title="删掉这句及之后的内容">删</button></span>';
+  d.querySelector(".txt").textContent = text;
+  d.querySelectorAll(".acts button").forEach(b=>{
+    b.onclick=ev=>{ ev.stopPropagation();
+      const i=Number(d.dataset.user);
+      if(b.dataset.act==="edit") editAsk(d,i); else delAsk(d,i);
+    };
+  });
+  $("#wrap").appendChild(d);
+
+  const seg=document.createElement("details");
+  seg.className="seg"; seg.open=true;
+  seg.innerHTML='<summary><span class="sl">过程</span><span class="sm"></span></summary><div class="seg-body"></div>';
+  $("#wrap").appendChild(seg);
+  curSeg=seg; curSegBody=seg.querySelector(".seg-body"); curBody=null;
+}
+function segTitle(seg){
+  if(!seg) return;
+  const ts=[...seg.querySelectorAll("details.turn")];
+  const a=+seg.dataset.first||0, b=+seg.dataset.last||0;
+  seg.querySelector(".sl").textContent = ts.length
+    ? ("第 "+(a===b?a:(a+"–"+b))+" 轮") : "过程";
+  let secs=0; seg.querySelectorAll(".dur").forEach(x=>{ secs+=parseFloat(x.textContent)||0; });
+  const cost=+seg.dataset.cost||0;
+  seg.querySelector(".sm").textContent = ts.length
+    ? (ts.length+" 轮 · "+secs.toFixed(1)+"s"+(cost?" · $"+cost.toFixed(3):"")) : "";
+}
+function addTurn(n){
+  if(!curSeg){
+    const seg=document.createElement("details");
+    seg.className="seg"; seg.open=true;
+    seg.innerHTML='<summary><span class="sl">过程</span><span class="sm"></span></summary><div class="seg-body"></div>';
+    $("#wrap").appendChild(seg);
+    curSeg=seg; curSegBody=seg.querySelector(".seg-body");
+  }
+  const d=document.createElement("details");
+  d.className="turn"; d.open=true;
+  d.innerHTML='<summary><span class="tn">第 '+n+' 轮</span><span class="tm"></span></summary><div class="t-body"></div>';
+  curSegBody.appendChild(d);
+  if(!curSeg.dataset.first) curSeg.dataset.first=String(n);
+  curSeg.dataset.last=String(n);
+  curBody=d.querySelector(".t-body");
+  segTitle(curSeg);
+  return d;
+}
+function turnMeta(){ // 每轮标题右边给一句概览：几条命令、多久
+  const t=curBody && curBody.closest("details.turn");
+  if(!t) return;
+  const tools=t.querySelectorAll(".tool").length;
+  let secs=0; t.querySelectorAll(".dur").forEach(x=>{ secs+=parseFloat(x.textContent)||0; });
+  t.querySelector(".tm").textContent = (tools? tools+" 条命令 · ":"") + (secs? secs.toFixed(1)+"s" : "");
+  segTitle(t.closest("details.seg"));
+}
+function addSay(text){
+  if(!text || !text.trim()) return;
+  const d=document.createElement("div"); d.className="say";
+  d.innerHTML = '<div class="say-role">模型</div><div class="say-body">'+md(text)+'</div>';
+  host().appendChild(d);
+}
+function md(t){
+  let h = esc(t);
+  // 回复里的图片：外链直接显示；本地路径走 /api/asset（只放行工作目录内的图）
+  h = h.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,(m,alt,src)=>{
+    const s = src.replace(/&amp;/g,"&").replace(/^<|>$/g,"");
+    const sid = (typeof runId!=="undefined" && runId) ? "&s="+encodeURIComponent(runId) : "";
+    const url = /^(https?:)?\/\//i.test(s) ? s : "/api/asset?p="+encodeURIComponent(s)+sid;
+    return '<img class="mdimg" alt="'+alt+'" src="'+url+'" loading="lazy" '+
+           'onclick="window.open(this.src,\'_blank\')">';
+  });
+  h = h.replace(/```[a-zA-Z0-9]*\n([\s\S]*?)```/g,(m,c)=>'<pre class="code">'+c+'</pre>');
+  h = h.replace(/`([^`\n]+)`/g,'<code>$1</code>');
+  h = h.replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>');
+  return h;
+}
+function addTool(e){
+  const d=document.createElement("div"); d.className="tool"; d.open=false;
+  d.innerHTML =
+    '<div class="tool-head">'+
+      '<span class="chip">'+esc(e.name)+'</span>'+
+      '<code class="cmd">'+esc((e.command||"").split("\n")[0])+'</code>'+
+      '<span class="tmeta"><span class="exit badge-wait">运行中</span><span class="dur"></span></span>'+
+    '</div>'+
+    '<div class="tool-body"><pre class="more"></pre><div class="expand">展开全文</div></div>';
+  const head=d.querySelector(".tool-head");
+  head.onclick=()=>d.classList.toggle("open");
+  d.querySelector(".expand").onclick=(ev)=>{
+    ev.stopPropagation();
+    const pre=d.querySelector("pre"); pre.classList.toggle("more");
+    d.querySelector(".expand").textContent = pre.classList.contains("more") ? "展开全文" : "收起";
+  };
+  host().appendChild(d); pending.push(d);
+  return d;
+}
+function fillTool(e){
+  const d=pending.shift(); if(!d) return;
+  const ex=d.querySelector(".exit"), dur=d.querySelector(".dur"), pre=d.querySelector("pre");
+  const ok = e.exit_code===0 || e.exit_code===null;
+  ex.className="exit "+(ok?"badge-ok":"badge-bad");
+  ex.textContent = e.exit_code===null ? "超时" : "退出码 "+e.exit_code;
+  dur.textContent = (e.duration_s??0).toFixed(1)+"s";
+  pre.textContent = e.output || "（无输出）";
+  if((e.output||"").split("\n").length>14 || !ok) d.classList.add("open");
+  turnMeta();
+}
+function addEdit(e){
+  const d=document.createElement("div");
+  d.className="editnote"+(e.ok?"":" bad");
+  if(e.ok && e.repaired)
+    d.textContent = "⟲ 改写了 transcript；其中不合规的配对已自动修好：" + e.repaired;
+  else
+    d.textContent = e.ok ? "⟲ 改写了 transcript（模型自管记忆）" : "⚠ 改写被回滚："+(e.error||"格式不合法");
+  host().appendChild(d);
+}
+function addFinal(t, goal, note){
+  const d=document.createElement("div"); d.className="final"+(goal?" goal":"");
+  d.innerHTML='<span class="lab">'+(note||(goal?"目标完成":"完成"))+'</span>'+md(t);  $("#wrap").appendChild(d);
+  curBody=null; curSeg=null; curSegBody=null;
+}
+function addWaiting(q, timeout_s){
+  const d=document.createElement("div"); d.className="waiting";
+  const mins = timeout_s ? Math.round(timeout_s/60) : 0;
+  d.innerHTML='<div class="wt">⏸ 它在等你回答'+
+    (mins?('（'+mins+' 分钟内不回会自动收工）'):'')+'</div><div class="wq"></div>';
+  d.querySelector(".wq").textContent = q || "（它没说清要什么）";
+  $("#wrap").appendChild(d);
+  curBody=null; curSeg=null; curSegBody=null;
+}
+function addSys(msg,bad){
+  const d=document.createElement("div"); d.className="sysmsg"+(bad?" bad":"");
+  d.textContent=msg; $("#wrap").appendChild(d);
+}
+/* 危险命令：摆出完整命令 + 为什么危险，两个按钮，点完就锁住 */
+function addConfirm(e){
+  const d=document.createElement("div"); d.className="confirm";
+  d.innerHTML='<div class="why">这条命令被拦下了：<b>'+esc(e.reason||"可能造成不可逆的破坏")+
+    '</b>。看清楚再决定。</div><pre>'+esc(e.command||"")+'</pre>'+
+    '<div class="acts"><button class="allow">允许执行</button><button class="deny">跳过这条</button>'+
+    '<span class="fine">5 分钟不选 = 跳过</span></div>';
+  const done=(allow,label)=>{
+    d.classList.add("answered");
+    d.querySelector(".why").innerHTML=label;
+    fetch("/api/confirm",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({run_id:runId,id:e.id,allow})}).catch(()=>{});
+  };
+  d.querySelector(".allow").onclick=()=>done(true,"已允许执行。");
+  d.querySelector(".deny").onclick=()=>done(false,"已跳过，模型会收到「用户拒绝执行」。");
+  $("#wrap").appendChild(d);
+  scroll(true);
+}
+
+/* ---------- 设置收成一行：跑起来以后把位置让给输出 ---------- */
+function cfgSummary(){
+  const s=$("#provider");
+  const name=s.selectedOptions&&s.selectedOptions[0]?s.selectedOptions[0].textContent:"";
+  $("#cfgMiniText").textContent=[name,$("#model").value,$("#workdir").value].filter(Boolean).join(" · ");
+}
+function setCfgMin(min){
+  cfgSummary();
+  $("#cfgAll").style.display = min ? "none" : "";
+  $("#cfgMini").style.display = min ? "block" : "none";
+}
+$("#cfgMiniBtn").onclick=()=>setCfgMin(false);
+
+/* ---------- 收/展：三层，全部收起 / 开到"看得见有哪几轮" / 全开 ---------- */
+function turns(){ return [...document.querySelectorAll("details.turn")]; }
+function segs(){ return [...document.querySelectorAll("details.seg")]; }
+function setFold(collapsed){
+  segs().forEach(d=>d.open=!collapsed);
+  turns().forEach(d=>d.open=!collapsed);
+  $("#foldBtn").textContent = collapsed ? "展开过程" : "收起过程";
+}
+function openToRounds(){   // 只开到第二层：看得见第几轮到第几轮，命令还收着
+  segs().forEach(d=>d.open=true);
+  turns().forEach(d=>d.open=false);
+  $("#foldBtn").textContent = "收起过程";
+}
+$("#foldBtn").onclick=()=>{
+  if(segs().some(d=>d.open) || turns().some(d=>d.open)) setFold(true);
+  else openToRounds();
+};
+
+/* ---------- 贴图：截图 Ctrl+V，或点按钮选文件 ---------- */
+let shots=[];
+function renderShots(){
+  const bar=$("#shotbar");
+  bar.hidden = shots.length===0;
+  bar.innerHTML="";
+  shots.forEach((s,i)=>{
+    const d=document.createElement("div"); d.className="shot";
+    d.innerHTML='<img alt="" src="'+esc(s.preview)+'"><span>'+esc(s.name)+'</span><button title="去掉">✕</button>';
+    d.querySelector("button").onclick=()=>{ shots.splice(i,1); renderShots(); };
+    bar.appendChild(d);
+  });
+}
+function fileToDataURL(f){
+  return new Promise((res,rej)=>{ const r=new FileReader();
+    r.onload=()=>res(String(r.result||"")); r.onerror=()=>rej(r.error); r.readAsDataURL(f); });
+}
+async function addImages(files){
+  for(const f of files.slice(0,4)){
+    if(!f || !f.type.startsWith("image/")) continue;
+    if(f.size>8*1024*1024){ addSys("图片超过 8 MB，跳过了："+f.name,true); continue; }
+    if(shots.length>=4){ addSys("一次最多带 4 张图。",true); break; }
+    try{
+      const data=await fileToDataURL(f);
+      const r=await fetch("/api/upload",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({name:f.name||"paste.png",data})});
+      const j=await r.json();
+      if(!r.ok){ addSys(j.error||"图片没存上",true); continue; }
+      shots.push({path:j.path,name:j.name,preview:data});
+      renderShots();
+    }catch(e){ addSys("图片没存上："+e,true); }
+  }
+}
+$("#attachBtn").onclick=()=>$("#fileInput").click();
+$("#fileInput").onchange=async e=>{ await addImages([...(e.target.files||[])]); e.target.value=""; };
+$("#task").addEventListener("paste", e=>{
+  const items=[...(e.clipboardData?.items||[])].filter(x=>x.type.startsWith("image/"));
+  if(!items.length) return;
+  e.preventDefault();
+  addImages(items.map(x=>x.getAsFile()).filter(Boolean));
+});
+$("#task").addEventListener("dragover", e=>e.preventDefault());
+$("#task").addEventListener("drop", e=>{
+  const files=[...(e.dataTransfer?.files||[])].filter(f=>f.type.startsWith("image/"));
+  if(!files.length) return;
+  e.preventDefault(); addImages(files);
+});
+
+/* ---------- 改/删说过的话：直接动记忆，再决定要不要从这儿重跑 ---------- */
+async function rewindTo(i,text){
+  if(!runId){ addSys("没有打开的会话。",true); return null; }
+  const body={session_id:runId,user_index:i};
+  if(text!==null) body.text=text;
+  FIELDS.forEach(k=>{ if($("#"+k)) body[k]=$("#"+k).value; });
+  body.confirm_risky=$("#confirmRisky").checked;
+  if($("#budgetInf").checked) body.budget="0";
+  if($("#turnsInf").checked) body.max_turns="0";
+  const r=await fetch("/api/rewind",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){ addSys(j.error||"改不动这条会话",true); return null; }
+  return j;
+}
+async function editAsk(el,i){
+  if(el.querySelector("textarea.askedit")) return;
+  const cur=el.querySelector(".txt").textContent;
+  const box=document.createElement("textarea");
+  box.className="askedit"; box.value=cur;
+  box.rows=Math.min(6,Math.max(2,Math.ceil(cur.length/64)));
+  const acts=document.createElement("div"); acts.className="askacts";
+  acts.innerHTML='<button class="ok">保存并从这儿重跑</button><button class="no">取消</button>'+
+    '<span class="fine">这句话之后的回答会被丢掉——模型也看不到它们了。</span>';
+  el.querySelector(".txt").replaceWith(box);
+  el.querySelector(".acts").replaceWith(acts);
+  box.focus();
+  acts.querySelector(".no").onclick=()=>{ replay(runId); };
+  acts.querySelector(".ok").onclick=async()=>{
+    const text=box.value.trim();
+    if(!text){ addSys("改完不能是空的；想删就用「删」。",true); return; }
+    acts.querySelector(".ok").disabled=true; acts.querySelector(".ok").textContent="重跑中…";
+    const j=await rewindTo(i,text);
+    if(!j) { acts.querySelector(".ok").disabled=false; acts.querySelector(".ok").textContent="保存并从这儿重跑"; return; }
+    const n=await replay(runId);
+    addSys("已经从这句话重新开始；之前的答复不在记忆里了。");
+    pump(runId,n);
+  };
+}
+async function delAsk(el,i){
+  const btn=el.querySelector('.acts button[data-act="del"]');
+  if(btn.dataset.armed!=="1"){
+    btn.dataset.armed="1"; btn.textContent="删?"; btn.title="再点一次：删掉这句和它后面所有内容";
+    setTimeout(()=>{ if(btn.dataset.armed==="1"){ btn.dataset.armed="0"; btn.textContent="删"; btn.title="删掉这句及之后的内容"; } },3000);
+    return;
+  }
+  const j=await rewindTo(i,null);
+  if(!j) return;
+  await replay(runId);
+  addSys("已删掉这句话和它之后的所有内容。");
+}
+
+/* ---------- 右栏：直接编辑记忆 / 系统提示 ---------- */
+let memEditing=false;
+function closeMemEdit(){
+  memEditing=false;
+  const box=$("#membox"); if(box) box.remove();
+  $("#jsonbox").style.display="";
+  const b=$("#editMem"); b.classList.remove("on"); b.textContent="编辑";
+  document.querySelectorAll(".tabs button[data-tab]").forEach(x=>x.classList.toggle("on",
+    x.dataset.tab===(currentTab||"transcript")));
+}
+let currentTab="transcript";
+async function openMemEdit(){
+  if(!runId){ addSys("先打开一条会话再改。",true); return; }
+  if(memEditing){ closeMemEdit(); return; }
+  const tab=currentTab||"transcript";
+  let text="";
+  try{
+    if(tab==="transcript"){
+      text=await (await fetch(`/api/transcript?session_id=${encodeURIComponent(runId)}&parent=${encodeURIComponent(runParent||"")}`)).text();
+    }else{
+      const t=await (await fetch(`/api/transcript?session_id=${encodeURIComponent(runId)}&parent=${encodeURIComponent(runParent||"")}`)).json();
+      const m=(t.messages||[]).find(x=>x.role==="system");
+      text=m?(typeof m.content==="string"?m.content:JSON.stringify(m.content,null,1)):(t.system||"");
+    }
+  }catch(e){ addSys("读不到这份内容",true); return; }
+  const pre=$("#jsonbox");
+  const box=document.createElement("textarea");
+  box.id="membox"; box.className="jsonbox";
+  box.style.cssText="display:block;width:100%;box-sizing:border-box;border:none;resize:none;min-height:240px";
+  box.value=text;
+  box.scrollTop=0;
+  pre.style.display="none";
+  pre.parentNode.insertBefore(box,pre);
+  memEditing=true;
+  const b=$("#editMem"); b.classList.add("on"); b.textContent="保存";
+  b.onclick=saveMemEdit;
+  box.focus();
+}
+async function saveMemEdit(){
+  const box=$("#membox"); if(!box) return;
+  const tab=currentTab||"transcript";
+  const url = tab==="transcript" ? "/api/transcript/save" : "/api/prompt/save";
+  const btn=$("#editMem"); btn.disabled=true; btn.textContent="保存中…";
+  try{
+    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({session_id:runId,text:box.value})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){ addSys(j.error||"没保存上",true); btn.disabled=false; btn.textContent="保存"; return; }
+    addSys(tab==="transcript"?"记忆已保存，下一轮模型看到的就是这份。":"系统提示已保存，下一轮生效。");
+    closeMemEdit();
+    btn.onclick=openMemEdit;
+    if(tab==="transcript") loadTranscript(); else document.querySelector('.tabs button[data-tab="prompt"]').click();
+  }catch(e){ addSys("没保存上："+e,true); }
+  btn.disabled=false;
+}
+$("#editMem").onclick=openMemEdit;
+
+function render(e){
+  switch(e.type){
+    case "run_start":
+      $("#f-shell").textContent=e.shell_label||e.shell;
+      $("#f-shell").title=e.shell_exe||"";
+      $("#f-dir").textContent=(e.session_dir||"").split(/[\\/]/).slice(-2).join("/");
+      $("#f-dir").title=e.session_dir||"";
+      $("#pulse").hidden=false;
+      if(e.task) addAsk(e.task, e.follow_up);
+      break;
+    case "assistant":
+      addTurn(e.turn);
+      if(curSeg){ curSeg.dataset.cost=e.cost_usd||0; segTitle(curSeg); }
+      if(e.tool_calls>0) addSay(e.text);   // the final reply is rendered by the "final" block
+      setMeter({turn:e.turn, ctx:e.context_tokens, cost:e.cost_usd, t:e.elapsed_s});
+      break;
+    case "tool_call": addTool(e); break;
+    case "tool_result": fillTool(e); break;
+    case "confirm": addConfirm(e); break;
+    case "confirm_result":
+      if(!e.allow) addSys(e.timeout?"等太久没回应，已按跳过处理。":"已跳过这条命令。");
+      break;
+    case "transcript_edit": addEdit(e); if(e.ok) edits++; $("#d-edits").textContent=edits; break;
+    case "meter":
+      ctxSeries.push({t:e.turn, ctx:e.context_tokens, edited:e.edited});
+      setMeter({turn:e.turn, ctx:e.context_tokens, cost:e.cost_usd, t:e.elapsed_s});
+      drawChart(); drawSpark(); break;
+    case "final":
+      // 举手之后超时收工的那张"完成"卡会把同一句问题再念一遍，没用——已经有上面那张了
+      if(e.status==="wait_timeout") break;
+      addFinal(e.text, e.goal, e.status==="stalled"?"停在这":"");
+      scroll(true); break;
+    case "waiting":
+      addWaiting(e.question, e.timeout_s);
+      $("#task").placeholder="回答它的问题…（这条会直接交给它）";
+      scroll(true); break;
+    case "wait_timeout": addSys("等你回答超时，已停。想接着做，点历史卡片上的 ↻。",true); break;
+    case "auto_continue": addSys("目标还没完成，自动继续（第 "+e.rounds+" 次）。"); break;
+    case "stalled": addSys("它连续两轮只汇报、没动手，已停。看看最后一轮说了什么。",true); break;
+    case "user_message": addSys("你插话："+e.text); break;
+    case "stopped": addSys(e.turn ? ("已停止（第 "+e.turn+" 轮）：正在跑的命令已经被杀掉了。") : "已停止。"); break;
+    case "budget_exhausted": addSys("预算用尽（$"+e.cost_usd.toFixed(4)+" / $"+e.budget+"），已停止。",true); break;
+    case "max_turns": addSys("达到最大轮次 "+e.limit+"，已停止。",true); break;
+    case "notice": addSys(e.message); break;
+    case "error": addSys("错误："+e.message,true); break;
+    case "done":
+      $("#pulse").hidden=true; setRunning(false);
+      setFold(true);   // 跑完就把过程收起来，结论留在眼前；想回看随时点开
+      $("#d-peak").textContent=fmtN(Math.max(0,...ctxSeries.map(x=>x.ctx)));
+      $("#d-in").textContent=fmtN(e.report?.total_input_tokens||0);
+      loadTranscript(); syncComposer(); scroll(true); break;
+  }
+  scroll();
+}
+
+function setMeter({turn,ctx,cost,t}){
+  if(turn!==undefined) $("#m-turn").textContent=turn;
+  if(ctx!==undefined) $("#m-ctx").textContent=fmtN(ctx);
+  if(cost!==undefined) $("#m-cost").textContent="$"+(cost||0).toFixed(4);
+  if(t!==undefined) $("#m-time").textContent=fmtT(t);
+}
+
+/* ---------- charts ---------- */
+function fitCanvas(cv){
+  const r=devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight;
+  cv.width=w*r; cv.height=h*r; const x=cv.getContext("2d"); x.setTransform(r,0,0,r,0,0); return {x,w,h};
+}
+function drawChart(){
+  const cv=$("#chart"); if(!cv.clientWidth) return;
+  const {x,w,h}=fitCanvas(cv); x.clearRect(0,0,w,h);
+  const n=ctxSeries.length; if(!n) return;
+  const pad=7, max=Math.max(...ctxSeries.map(d=>d.ctx),1);
+  const X=i=> n===1 ? w/2 : pad + i*((w-pad*2)/(n-1));
+  const Y=v=> h-pad-(v/max)*(h-pad*2);
+  x.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--chart-line").trim()||"#181e25"; x.lineWidth=1;
+  for(let g=0;g<=2;g++){const y=pad+g*((h-pad*2)/2); x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();}
+  if(n>1){
+    x.beginPath(); x.moveTo(X(0),Y(ctxSeries[0].ctx));
+    ctxSeries.forEach((d,i)=>{ if(i) x.lineTo(X(i),Y(d.ctx)); });
+    const g=x.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,"rgba(232,164,92,.20)"); g.addColorStop(1,"rgba(232,164,92,0)");
+    x.lineTo(X(n-1),h); x.lineTo(X(0),h); x.closePath(); x.fillStyle=g; x.fill();
+    x.beginPath(); ctxSeries.forEach((d,i)=> i?x.lineTo(X(i),Y(d.ctx)):x.moveTo(X(i),Y(d.ctx)));
+    x.strokeStyle="rgba(232,164,92,.9)"; x.lineWidth=1.6; x.stroke();
+  }
+  ctxSeries.forEach((d,i)=>{
+    x.beginPath(); x.arc(X(i),Y(d.ctx), d.edited?3.8:2.4, 0, Math.PI*2);
+    x.fillStyle=d.edited?"#55c39e":(getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#e8a45c"); x.fill();
+  });
+}
+function drawSpark(){
+  const cv=$("#spark"); if(!cv.clientWidth) return;
+  const {x,w,h}=fitCanvas(cv); x.clearRect(0,0,w,h);
+  const n=ctxSeries.length; if(!n) return;
+  const max=Math.max(...ctxSeries.map(d=>d.ctx),1), pad=4;
+  const px=i=> n===1 ? w/2 : i/(n-1)*w;
+  const py=v=> h-pad-(v/max)*(h-pad*2);
+  x.beginPath();
+  ctxSeries.forEach((d,i)=> i?x.lineTo(px(i),py(d.ctx)):x.moveTo(px(i),py(d.ctx)));
+  x.strokeStyle="rgba(232,164,92,.85)"; x.lineWidth=1.6; x.lineJoin="round"; x.stroke();
+  if(n>1){
+    x.lineTo(w,h); x.lineTo(0,h); x.closePath();
+    const g=x.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,"rgba(232,164,92,.18)"); g.addColorStop(1,"rgba(232,164,92,0)");
+    x.fillStyle=g; x.fill();
+  }
+  const last=n-1;
+  x.beginPath(); x.arc(px(last),py(ctxSeries[last].ctx),2.6,0,Math.PI*2);
+  x.fillStyle="#e8a45c"; x.fill();
+}
+addEventListener("resize",()=>{drawChart();drawSpark();});
+
+/* ---------- run ---------- */
+/* 输入框的提示语跟着场景走：有会话就是追问，没会话就是新任务 */
+let followOK = false;   // 只有用户主动打开某条会话（或刚跑完一条）才把输入当成追问
+function syncComposer(){
+  $("#task").placeholder = (followOK && runId)
+    ? "接着问…（还是这条会话，上文接得上）" : "新任务：说清要做什么";
+}
+function setRunning(on){
+  // 只表示"当前正在看的这条"跑没跑；别的任务可以同时在后台跑
+  $("#stopBtn").hidden=!on;
+  $("#stopBtn").disabled=false; $("#stopBtn").textContent="停止";
+  $("#runBtn").innerHTML = on ? '插话 <span style="opacity:.55;font-weight:400">↵</span>'
+                              : '运行 <span style="opacity:.55;font-weight:400">↵</span>';
+  $("#runBtn").title = on ? "它正在跑：这句话排到下一轮；想立刻打断只有「停止」" : "";
+  $("#pulse").hidden=!on;
+  if(on) startLive(); else stopLive();
+  syncLost();
+}
+function startLive(){
+  $("#live").hidden=false;
+  if(liveTimer) return;
+  liveTimer=setInterval(pullLive,350); pullLive();
+}
+function stopLive(){
+  if(liveTimer){ clearInterval(liveTimer); liveTimer=null; }
+  $("#live").hidden=true; $("#liveBody").textContent="";
+}
+async function pullLive(){
+  if(!runId) return;
+  try{
+    const j=await (await fetch(`/api/live?run_id=${encodeURIComponent(runId)}`)).json();
+    if(j.error) return;
+    if(j.done){ stopLive(); return; }
+    $("#livePhase").textContent = j.phase==="tool" ? "执行命令中…"
+      : j.phase==="model" ? "模型正在写…" : "等待中…";
+    let html="";
+    if(j.reasoning) html+='<span class="reason">'+esc(j.reasoning)+'</span>';
+    html+=esc(j.text||"");
+    if(!j.text && !j.reasoning && j.phase==="model") html='<span class="caret"></span>';
+    $("#liveBody").innerHTML=html;
+    $("#live").scrollTop=$("#live").scrollHeight;
+  }catch(e){}
+}
+async function start(){
+  const task=$("#task").value.trim();
+  if(!task){ $("#task").focus(); return; }
+  const extra=($("#extra_body").value||"").trim();
+  if(extra){
+    try{
+      const o=JSON.parse(extra);
+      if(o===null||Array.isArray(o)||typeof o!=="object") throw new Error("要是一个对象 {}");
+    }catch(err){ addSys("额外参数不是合法 JSON："+err.message,true); return; }
+  }
+  // 这条还在跑：这句话不是新任务，是插话——排到下一轮生效，不打断正在跑的命令
+  if(followOK && runId && activeRuns.some(r=>r.run_id===runId)){
+    await sendInbox(runId, task);
+    if(pollToken===null) pump(runId, seen[runId]||0);
+    return;
+  }
+  // 正看着一条已经跑完的会话：这句话就是追问，接着那条聊；没有会话才是新任务
+  const follow = followOK && !!runId && pollToken===null && !activeRuns.some(r=>r.run_id===runId);
+  const body={task};
+  if(shots.length){
+    body.images=shots.map(s=>s.path);
+    body.task=task+"\n[附图 "+shots.length+" 张："+shots.map(s=>s.name).join("、")+"]";
+  }
+  FIELDS.forEach(k=>body[k]=$("#"+k).value);
+  body.confirm_risky=$("#confirmRisky").checked;
+  if($("#budgetInf").checked) body.budget="0";   // 0 = 不限
+  if($("#turnsInf").checked) body.max_turns="0"; // 0 = 不限轮次
+  body.auto_continue=!!$("#autoGo").checked;
+  if(follow) body.session_id=runId;
+  const prices=["price_input","price_cache_read","price_cache_write","price_output"];
+  const zeroPrice = prices.every(k=>!(parseFloat($("#"+k).value)>0));
+  if(!follow){
+    clearFeed(); ctxSeries=[]; edits=0; drawChart(); drawSpark();
+    setFold(false);
+    ["m-turn","m-ctx","m-time"].forEach(k=>$("#"+k).textContent="0");
+    $("#d-peak").textContent="0"; $("#d-edits").textContent="0"; $("#d-in").textContent="0";
+  }
+  setCfgMin(true);      // 开跑就把设置收成一行，把地方让给输出
+  if(zeroPrice && $("#provider").value!=="mock")
+    addSys("价格表全为 0：本轮只统计 token，花费恒为 $0，预算不会触发。要按钱止损，先把单价填上。");
+  try{
+    const r=await fetch(follow?"/api/follow":"/api/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!r.ok){ addSys(j.error||"启动失败",true); return; }
+    runId=j.run_id;
+    followOK=true;   // 刚跑过这一条，接下来的话默认是接着问
+    shots=[]; renderShots();
+    $("#task").value="";   // 任务已经发出去，输入框别留着上一条
+    setRunning(true);
+    syncComposer();
+    loadSessions();   // 历史里已有的会话：状态写在它自己的卡片上，别再列一张运行中
+    pump(runId, follow ? (j.events||0) : 0);
+    refreshRuns();
+  }catch(err){ addSys("连接失败："+err,true); }
+}
+async function sendInbox(id, text){
+  try{
+    const r=await fetch("/api/follow",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({session_id:id, message:text})});
+    const j=await r.json();
+    if(!r.ok){ addSys(j.error||"插话失败",true); return false; }
+    if(j.queued){
+      addSys("已插话，下一轮生效"+(j.queued_count>1?"（前面还有 "+(j.queued_count-1)+" 条）":"")+"。");
+      $("#task").value="";
+      if(j.waiting) addSys("它正在等你回答，这条就是回答。");
+    }
+    return true;
+  }catch(e){ addSys("插话失败："+e,true); return false; }
+}
+async function pump(id, from=0){
+  const my=Symbol(); pollToken=my; setRunning(true); seen[id]=from;
+  let failed=false;
+  try{
+    while(true){
+      if(pollToken!==my) return;
+      const r=await fetch(`/api/poll?run_id=${encodeURIComponent(id)}&from=${from}`);
+      if(!r.ok) throw new Error("poll "+r.status);
+      const j=await r.json();
+      if(pollToken!==my) return;
+      j.events.forEach(render);
+      from=j.next; seen[id]=from;
+      if(j.done) break;
+    }
+  }catch(err){
+    if(pollToken===my){
+      // 接不上就别每 2.5 秒自动重试一遍，会把提示刷满；留给"接回实时"那个按钮
+      failed=true; noAuto.add(id);
+      addSys("事件流中断："+err,true);
+    }
+  }
+  if(pollToken!==my) return;
+  pollToken=null;
+  if(!failed) noAuto.delete(id);   // 正常跑完才清；失败的等用户手动接回
+  stopped.delete(id);              // 这条已经结束了，下次再看不用再挡
+  setRunning(false);
+  loadTranscript(); loadSessions(); refreshRuns();
+}
+$("#runBtn").onclick=start;
+$("#stopBtn").onclick=async()=>{
+  if(!runId) return;
+  const b=$("#stopBtn"); b.disabled=true; b.textContent="正在杀命令…";
+  noAuto.add(runId);   // 停了就别让"自动接回"把它又跟起来
+  stopped.add(runId);  // 也别在底下继续提示"还在后台跑"
+  syncLost();
+  try{
+    await fetch("/api/stop",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({run_id:runId})});
+  }catch(e){}
+  setTimeout(()=>{ b.disabled=false; b.textContent="停止"; },1200);
+};
+$("#task").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); start(); }
+});
+/* 新任务 = 回到刚打开应用的样子：中间、仪表、右栏全部清空，别把上一条的痕迹留在这 */
+function resetView(){
+  pollToken=null; stopLive();
+  runId=null;
+  seen={};
+  clearFeed();
+  $("#wrap").innerHTML='<div class="empty"><div class="glyph">&gt;_</div></div>';
+  ctxSeries=[]; edits=0; drawChart(); drawSpark();
+  setMeter({turn:0, ctx:0, cost:0, t:0});
+  $("#d-peak").textContent="0"; $("#d-edits").textContent="0"; $("#d-in").textContent="0";
+  $("#jsonbox").textContent="运行后显示。";
+  setRunning(false);
+  followOK=false;
+  setCfgMin(false);
+  setFold(false);
+  shots=[]; renderShots();
+  syncComposer();
+  loadSessions(); refreshRuns();   // runId 已清空，高亮跟着取消
+}
+$("#newBtn").onclick=()=>{
+  resetView();
+  $("#task").value=""; $("#task").focus();
+};
+
+/* ---------- history ---------- */
+async function saveName(id, title){
+  try{
+    const row=lastSessions.find(s=>s.session_id===id)||{};
+    const r=await fetch("/api/session/rename",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({session_id:id,title,parent:row.parent||""})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok) addSys(j.error||"改名失败",true);
+  }catch(e){ addSys("改名失败："+e,true); }
+  renaming=null; loadSessions();
+}
+let openSubs=new Set();       // 哪些主卡片的子代理列表是展开的
+let histSig="";               // 上一轮渲染的指纹：没变就只更新状态，不重建 DOM
+async function loadSessions(silent){
+  try{
+    const {sessions}=await (await fetch("/api/sessions")).json();
+    lastSessions=sessions||[];
+    const sig=lastSessions.map(s=>[s.session_id,s.sub?1:0,s.status,s.turns,s.running?1:0,s.title,s.cost_usd].join(":")).join("|");
+    if(silent && sig===histSig && !renaming){ syncHistRunning(); return; }
+    histSig=sig;
+    // 子代理挂到父卡片下面，不再自己占一行
+    const kids=new Map();
+    lastSessions.filter(s=>s.sub).forEach(s=>{
+      const p=s.parent||"";
+      if(!kids.has(p)) kids.set(p,[]);
+      kids.get(p).push(s);
+    });
+    kids.forEach(list=>list.sort((a,b)=>(b.running?1:0)-(a.running?1:0) || (b.session_id>a.session_id?1:-1)));
+    const mains=lastSessions.filter(s=>!s.sub);
+    // 父会话被删了的子代理：只能自己露头，不然就彻底看不见了
+    const orphan=[...kids.keys()].filter(p=>!p || !mains.some(m=>m.session_id===p)).map(p=>kids.get(p)).flat();
+    const box=$("#hist"); box.innerHTML="";
+    [...mains,...orphan].forEach(s=>{
+      const row=document.createElement("div");
+      row.className="hist-row"; row.dataset.sid=s.session_id;
+      if(s.sub) row.dataset.sub="1";
+
+      // 正在改名：这一行临时换成输入框
+      if(renaming===s.session_id){
+        const ed=document.createElement("div"); ed.className="hist-edit";
+        ed.innerHTML='<input maxlength="80" value="'+esc(s.title||s.task||"")+'" '+
+          'placeholder="起个名字；留空恢复原来的提问">'+
+          '<div class="row"><button class="ok">保存</button><button class="no">取消</button></div>';
+        const inp=ed.querySelector("input");
+        ed.querySelector(".ok").onclick=()=>saveName(s.session_id, inp.value);
+        ed.querySelector(".no").onclick=()=>{ renaming=null; loadSessions(); };
+        inp.onkeydown=e=>{
+          if(e.key==="Enter"){ e.preventDefault(); saveName(s.session_id, inp.value); }
+          if(e.key==="Escape"){ renaming=null; loadSessions(); }
+        };
+        row.appendChild(ed); box.appendChild(row);
+        setTimeout(()=>{ inp.focus(); inp.select(); },0);
+        return;
+      }
+
+      const b=document.createElement("button");
+      b.className="hist-item"+(s.session_id===runId?" on":"");
+      b.innerHTML='<span class="t">'+(s.sub?'<i class="submark">↳ 子代理</i> ':'')+esc(s.title||s.task||"（未命名）")+'</span>'+
+        '<span class="s">'+esc((s.model||"").slice(0,18))+' · '+(s.turns??0)+' 轮 · $'+(s.cost_usd??0).toFixed(3)+
+        (s.follow_ups?' · 追问 '+s.follow_ups:'')+'</span>'+
+        '<span class="rb"></span>';
+      if(s.running && s.sub){
+        row.classList.add("live");
+        b.querySelector(".rb").textContent="● 运行中";
+      }
+      b.onclick=()=>openRun(s.session_id, s.parent||"");
+
+      const acts=document.createElement("div"); acts.className="hist-acts";
+      const ren=document.createElement("button");
+      ren.className="ren"; ren.textContent="✎"; ren.title="给这张卡片改个名字";
+      ren.onclick=ev=>{ ev.stopPropagation(); renaming=s.session_id; loadSessions(); };
+      acts.appendChild(ren);
+
+      if(s.resumable){
+        const go=document.createElement("button");
+        go.className="go"; go.textContent="↻"; go.title="接着上次没跑完的继续";
+        go.onclick=ev=>{ ev.stopPropagation(); resumeSession(s.session_id); };
+        acts.appendChild(go);
+      }
+
+      const del=document.createElement("button");
+      del.className="del"; del.textContent="✕";
+      const kidCount=(kids.get(s.session_id)||[]).length;
+      del.title=kidCount?("删除这条历史（连同 "+kidCount+" 个子代理一起删）"):"删除这条历史";
+      del.setAttribute("aria-label","删除这条历史");
+      del.onclick=async ev=>{
+        ev.stopPropagation();
+        // 两步确认：先变成「删?」，3 秒内再点一次才真删（不用 confirm，桌面壳里更可靠）
+        if(del.dataset.armed!=="1"){
+          del.dataset.armed="1"; del.textContent="删?"; del.classList.add("armed");
+          del.title="再点一次确认删除";
+          setTimeout(()=>{
+            if(del.dataset.armed!=="1") return;
+            del.dataset.armed="0"; del.textContent="✕"; del.classList.remove("armed");
+            del.title=kidCount?("删除这条历史（连同 "+kidCount+" 个子代理一起删）"):"删除这条历史";
+          },3000);
+          return;
+        }
+        del.dataset.armed="0"; del.disabled=true; del.textContent="…";
+        const r=await fetch("/api/session/delete",{method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({session_id:s.session_id, parent:s.parent||""})});
+        const j=await r.json().catch(()=>({}));
+        if(!r.ok){
+          addSys(j.error||"删除失败",true);
+          del.disabled=false; del.textContent="✕"; del.classList.remove("armed");
+          del.title=kidCount?("删除这条历史（连同 "+kidCount+" 个子代理一起删）"):"删除这条历史";
+          return;
+        }
+        if(runId===s.session_id){
+          runId=null;
+          $("#wrap").innerHTML='<div class="empty"><div class="glyph">&gt;_</div></div>';
+          $("#jsonbox").textContent="运行后显示。";
+        }
+        loadSessions();
+      };
+      acts.appendChild(del);
+
+      row.appendChild(b); row.appendChild(acts);
+      if(!s.sub) addSubGroup(row, s.session_id, kids.get(s.session_id)||[]);
+      box.appendChild(row);
+    });
+    syncHistRunning();
+  }catch(e){}
+}
+
+/* 子代理折在主卡片下面：平时只有一行「▸ 子代理 3」，点开才列出它们；
+   再点子代理，才打开它自己的时间线。 */
+function addSubGroup(row, sid, kids){
+  if(!kids.length) return;
+  const wrap=document.createElement("div"); wrap.className="subwrap";
+  const tg=document.createElement("button"); tg.className="subtoggle";
+  const running=kids.filter(k=>k.running).length;
+  const opened=openSubs.has(sid);
+  tg.innerHTML='<span class="caret">'+(opened?"▾":"▸")+'</span><span>子代理 '+kids.length+
+    (running?'<span class="sb"> · '+running+' 个在跑</span>':'')+'</span>';
+  const list=document.createElement("div"); list.className="sublist";
+  list.hidden=!opened;
+  kids.forEach(k=>{
+    const it=document.createElement("button");
+    it.className="subitem"+(k.session_id===runId?" on":"")+(k.running?" live":"");
+    const line2=k.running
+      ? '<span class="sb">● 运行中 · 第 '+(k.turns??0)+' 轮</span>'
+      : esc((k.status||"")+" · ")+(k.turns??0)+" 轮 · $"+(k.cost_usd??0).toFixed(3);
+    it.innerHTML='<span class="st">'+esc(k.title||k.task||"（未命名）")+'</span>'+
+      '<span class="ss">'+line2+'</span>';
+    it.onclick=ev=>{ ev.stopPropagation(); openRun(k.session_id, k.parent||""); };
+    list.appendChild(it);
+  });
+  tg.onclick=ev=>{
+    ev.stopPropagation();
+    if(list.hidden){ list.hidden=false; openSubs.add(sid); tg.querySelector(".caret").textContent="▾"; }
+    else { list.hidden=true; openSubs.delete(sid); tg.querySelector(".caret").textContent="▸"; }
+  };
+  wrap.appendChild(tg); wrap.appendChild(list); row.appendChild(wrap);
+}
+/* 一条已经在历史上跑起来的会话：状态就写在那张卡片上，不再另起一张卡 */
+function syncHistRunning(){
+  document.querySelectorAll("#hist .hist-row").forEach(row=>{
+    const r=activeRuns.find(x=>x.run_id===row.dataset.sid);
+    const rb=row.querySelector(".rb");
+    if(r){ row.classList.add("live"); if(rb) rb.textContent="● 运行中 · 第 "+(r.turn||r.turns||0)+" 轮 · "+fmtT(r.elapsed_s); }
+    else { row.classList.remove("live"); if(rb) rb.textContent=""; }
+  });
+}
+/* 侧栏「运行中」：只列还没在历史里的新任务；历史里已有的，状态写在它自己的卡片上 */
+/* 这条任务在服务端还在跑，界面却没跟着：明确说出来，并给一个一键接回的入口。
+   不能只靠"自动接回"——跟随断过、或刚好在两次轮询之间，界面会看起来像停了。 */
+function syncLost(){
+  const bar=$("#lostBar"); if(!bar) return;
+  if(!runId || stopped.has(runId)){ bar.hidden=true; return; }
+  const r=activeRuns.find(x=>x.run_id===runId);
+  const lost=!!r && pollToken===null;
+  bar.hidden=!lost;
+  if(lost){
+    $("#lostText").textContent="还在后台跑 · 第 "+(r.turn||r.turns||0)+" 轮 · "+fmtT(r.elapsed_s)+"（界面没跟上）";
+    $("#lostText").title="服务端一直在跑，只是界面停止刷新了；点右边接回来";
+  }
+}
+$("#lostBtn").onclick=()=>{
+  if(!runId) return;
+  noAuto.delete(runId);
+  stopped.delete(runId);
+  pump(runId, seen[runId]||0);
+};
+async function refreshRuns(auto=true){
+  try{
+    const {runs}=await (await fetch("/api/active")).json();
+    activeRuns=runs||[];
+    const known=new Set(lastSessions.map(s=>s.session_id));
+    const box=$("#runs"); box.innerHTML="";
+    activeRuns.filter(r=>!known.has(r.run_id)).forEach(r=>{
+      const b=document.createElement("button");
+      b.className="run-chip"+(r.run_id===runId?" on":"");
+      b.innerHTML='<span class="t">'+esc(r.task||"（未命名）")+'</span>'+
+        '<span class="s">运行中 · 第 '+(r.turn||r.turns||0)+' 轮 · '+fmtT(r.elapsed_s)+'</span>';
+      b.onclick=()=>openRun(r.run_id);
+      box.appendChild(b);
+    });
+    syncHistRunning();
+    // 正在跑的子代理没有新的 /api/active 记录，历史列表得自己刷新，
+    // 否则它们要等干完才冒出来。静默刷新：指纹没变就不重建，不闪。
+    loadSessions(true);
+    // 正在看这条、它确实还在跑、却没人跟着（比如刚点过历史卡片）：把实时接回来。
+    // 不这么做的话，界面上任务像停了，其实服务端一直在跑。
+    if(auto && runId){
+      const act=activeRuns.some(r=>r.run_id===runId);
+      if(act && pollToken===null && !noAuto.has(runId)) pump(runId, seen[runId]||0);
+      else if(!act && pollToken===null){ setRunning(false); stopped.delete(runId); }
+    }
+    syncLost();
+  }catch(e){}
+}
+setInterval(()=>refreshRuns(), 2500);
+
+async function replay(id, parent){
+  // 只取消"跟着看"这件事，不等于停任务：服务端照常跑，切回来还能接上
+  pollToken=null;
+  noAuto.delete(id);          // 用户主动点开这条，允许自动接回实时
+  stopped.delete(id);         // 也允许它重新显示"还在后台跑"
+  runId=id;
+  runParent=parent||"";       // 子代理重名（a1、a2）：得带着父会话才找得对
+  followOK=true;   // 主动点开一条会话，从这以后输入就是追问
+  const r=await fetch(`/api/events?session_id=${encodeURIComponent(id)}&parent=${encodeURIComponent(runParent)}`);
+  if(!r.ok) return 0;
+  const evs=await r.json();
+  clearFeed(); ctxSeries=[]; edits=0; drawChart();
+  evs.forEach(render);
+  seen[id]=evs.length;
+  if(!evs.length) $("#wrap").innerHTML='<div class="empty"><div class="glyph">&gt;_</div></div>';
+  // 正在跑的这条：别折起来，也别把"执行命令中"关掉——用户点它就是想看它在干什么
+  const runningNow = activeRuns.some(r=>r.run_id===id);
+  setFold(!runningNow);
+  if(runningNow) setRunning(true); else setRunning(false);
+  loadSessions(); refreshRuns(false); syncComposer();
+  $("#jsonbox").style.display="";
+  const others=activeRuns.filter(r=>r.run_id!==id);
+  $("#jsonbox").textContent = runningNow
+    ? "正在跑：下面是已经发生的部分，新的轮次会接着出现。"
+    : "历史回放。可以直接改记忆、改这句话重跑，或者在下面输入框接着说。"
+      + (others.length ? "（另有 "+others.length+" 条任务还在后台跑，左侧卡片上带 ● 运行中，点它可切回去。）" : "");
+  return evs.length;
+}
+/* 切到一条正在跑的会话：先把它已有的事件画出来，再从末尾接着收 */
+async function openRun(id, parent){
+  await refreshActive();                 // 别用 2.5 秒前的快照判断它跑没跑
+  const n=await replay(id, parent);
+  if(activeRuns.some(r=>r.run_id===id)) pump(id, n);
+}
+async function refreshActive(){
+  try{
+    const {runs}=await (await fetch("/api/active")).json();
+    activeRuns=runs||[]; syncHistRunning();
+  }catch(e){}
+}
+/* 接着跑：用原 transcript 续上，事件还写回同一条会话 */
+async function resumeSession(id){
+  const body={session_id:id};
+  FIELDS.forEach(k=>body[k]=$("#"+k).value);
+  body.confirm_risky=$("#confirmRisky").checked;
+  if($("#budgetInf").checked) body.budget="0";
+  if($("#turnsInf").checked) body.max_turns="0";
+  try{
+    const r=await fetch("/api/resume",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!r.ok){ addSys(j.error||"续跑失败",true); return; }
+    const n=await replay(id);
+    addSys("已从上次的 transcript 接着跑（不是重开一局）。");
+    pump(id, n);
+  }catch(e){ addSys("续跑失败："+e,true); }
+}
+async function loadTranscript(){
+  if(!runId) return;
+  if(document.querySelector('.tabs button[data-tab].on')?.dataset.tab !== "transcript") return;
+  try{
+    const t=await (await fetch(`/api/transcript?session_id=${encodeURIComponent(runId)}&parent=${encodeURIComponent(runParent||"")}`)).text();
+    $("#jsonbox").textContent=t;
+    $("#jsonbox").scrollTop=0;
+  }catch(e){}
+}
+document.querySelectorAll(".tabs button[data-tab]").forEach(b=>b.onclick=async()=>{
+  if(memEditing) closeMemEdit();
+  document.querySelectorAll(".tabs button[data-tab]").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");
+  currentTab=b.dataset.tab;
+  if(b.dataset.tab==="transcript") return loadTranscript();
+  try{
+    const t=await (await fetch(`/api/transcript?session_id=${encodeURIComponent(runId)}&parent=${encodeURIComponent(runParent||"")}`)).json();
+    const m=(t.messages||[]).find(x=>x.role==="system") || {content:t.system||""};
+    $("#jsonbox").textContent="// 模型每轮都会看到这段系统提示（英文原文）。修改它会直接改变模型的行为。\n\n"+(m.content||"（空）");
+    $("#jsonbox").scrollTop=0;
+  }catch(e){ $("#jsonbox").textContent="（空）"; }
+});
+
+/* ---------- boot ---------- */
+/* 深浅色：只切 <html> 上的一个类，所有颜色都是 CSS 变量换值；顺手写回服务端，
+   桌面壳的标题栏靠读同一个文件跟着变。 */
+function currentTheme(){ return document.documentElement.classList.contains("light") ? "light" : "dark"; }
+function applyTheme(t, save){
+  const light = t === "light";
+  document.documentElement.classList.toggle("light", light);
+  const btn = $("#themeBtn");
+  btn.textContent = light ? "☀" : "☾";
+  btn.title = light ? "切到深色" : "切到浅色";
+  drawChart(); drawSpark();
+  if(save){
+    try{ localStorage.setItem("kongshou.theme", t); }catch(e){}
+    fetch("/api/theme",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({theme:t})}).catch(()=>{});
+  }
+}
+$("#themeBtn").onclick=()=>applyTheme(currentTheme()==="light"?"dark":"light", true);
+applyTheme(currentTheme(), false);
+
+loadCfg();
+fetch("/api/meta").then(r=>r.json()).then(m=>{
+  $("#f-dir").textContent=m.sessions_dir.split(/[\\/]/).slice(-2).join("/");
+  $("#f-dir").title=m.sessions_dir;
+  if(m.version) $("#ver").textContent="v"+m.version;
+  if(m.shell){ $("#f-shell").textContent=m.shell.label; $("#f-shell").title=m.shell.exe; }
+  if(!$("#workdir").value) $("#workdir").value=m.default_cwd||m.workdir;
+}).catch(()=>{});
+loadSessions();
+refreshRuns();
+drawChart(); drawSpark();
+$("#task").focus();
+const qs=new URLSearchParams(location.search);
+(async()=>{
+  // 桌面应用的习惯：重新打开时接着看上次那一轮，而不是每次都空屏
+  if(qs.get("session")){
+    await openRun(qs.get("session"));
+  }else{
+    try{
+      const {sessions}=await (await fetch("/api/sessions")).json();
+      // 优先打开主会话：子代理的 id 可能排在前面，一开机就对着子代理的上下文很怪
+      const first=(sessions||[]).find(s=>!s.sub) || (sessions||[])[0];
+      if(first) await openRun(first.session_id, first.parent||"");
+    }catch(e){}
+  }
+  if(location.hash==="#prompt") document.querySelector('.tabs button[data-tab="prompt"]').click();
+  // 开机自动恢复上次会话只是"让你看一眼"，不代表你要接着聊：默认还是新任务
+  followOK=false; syncComposer();
+})();
+</script>
+</body>
+</html>
