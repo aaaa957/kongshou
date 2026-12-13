@@ -25,6 +25,8 @@
 
 ## 2. 快速开始
 
+> **直接下载**：[Releases](https://github.com/loli243081-byte/kongshou/releases) 里的 `Kongshou-0.9.18.exe` 双击即用（Windows，免装 Python）；源码包 `kongshou-0.9.18.zip` 同页可取。
+
 **Windows 单文件 exe**（最省事，不需要装 Python）：
 
 双击 `Kongshou.exe`，**弹的是它自己的窗口，不是浏览器，也没有控制台黑窗**。第一次会被 SmartScreen 拦一下（未签名），点"更多信息 → 仍要运行"。
